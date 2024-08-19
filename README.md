@@ -14,7 +14,6 @@ Before you can run the Playwright tests, make sure you have the following instal
 
 - [Java Development Kit (JDK)](https://www.oracle.com/java/technologies/javase-downloads.html) (version 11 or higher)
 - [Apache Maven](https://maven.apache.org/download.cgi) (version 3.6.3 or higher)
-- [Node.js](https://nodejs.org/) (only if required for additional tooling)
 - An IDE like [IntelliJ IDEA](https://www.jetbrains.com/idea/) or [Eclipse](https://www.eclipse.org/ide/)
 
 ## Installation
