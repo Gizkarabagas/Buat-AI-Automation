@@ -6,7 +6,7 @@ import io.cucumber.testng.CucumberOptions;
         plugin = {"json:target/result/automation/cucumber-report.json", "html:target/result/automation/cucumber-report.html"},
         features = "src/test/resources/features",
         glue = "steps",
-        tags = "@Test1"
+        tags = "@bagas"
 )
-public class TestRunner1 extends BaseTestRunner {
+public class TestRunner2 extends BaseTestRunner {
 }
