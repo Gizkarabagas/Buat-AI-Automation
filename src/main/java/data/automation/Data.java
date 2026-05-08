@@ -9,4 +9,5 @@ public class Data {
         ?System.getProperty("env")
         :JavaHelpers.getPropertyValue(RESOURCE, "env");
     public static final String URL = JavaHelpers.getPropertyValue(RESOURCE, "url");
+
 }

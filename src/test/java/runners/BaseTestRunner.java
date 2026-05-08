@@ -28,7 +28,7 @@ public class BaseTestRunner extends AbstractTestNGCucumberTests {
         FlowControl.setStrictFlow(true);
     }
 
-    @Parameters({"bagas"})
+    @Parameters({"squadName"})
     @AfterTest(alwaysRun = true)
     public void afterTest(String bagas) throws CluecumberException {
         String jsonDirectory = "target/result/" + bagas;
@@ -36,11 +36,11 @@ public class BaseTestRunner extends AbstractTestNGCucumberTests {
         PlaywrightSourceManager.getLocalBrowser().close();
         PlaywrightSourceManager.getLocalPlaywright().close();
         new CluecumberCore.Builder()
-            .setCustomCssFile("src/test/resources/cluecumber-style/cluecumberStyle.css")
-            .setLogLevel(CluecumberLogger.CluecumberLogLevel.MINIMAL)
-            .setCustomPageTitle(bagas + "Report")
-            .setExpandAttachments(true)
-            .build().generateReports(jsonDirectory, reportDirectory);
+                .setCustomCssFile("src/test/resources/cluecumber-style/cluecumberStyle.css")
+                .setLogLevel(CluecumberLogger.CluecumberLogLevel.MINIMAL)
+                .setCustomPageTitle(bagas + "Report")
+                .setExpandAttachments(true)
+                .build().generateReports(jsonDirectory, reportDirectory);
     }
 
     @AfterSuite

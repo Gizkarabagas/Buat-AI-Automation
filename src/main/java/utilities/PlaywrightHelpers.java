@@ -6,6 +6,8 @@ import com.microsoft.playwright.options.LoadState;
 import com.microsoft.playwright.options.SelectOption;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.List;
+
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 @Slf4j
@@ -280,6 +282,35 @@ public class PlaywrightHelpers {
     }
 
     /**
+     * Hard wait until a locator visibility is ended
+     * @param locator Locator data type
+     * @param waitTimeDelay Double data type
+     * @param maxLoop int data type
+     */
+    public void waitTillLocatorIsNotVisible(Locator locator, Double waitTimeDelay, int maxLoop) {
+        if (waitTillLocatorIsVisible(locator)) {
+            var loop = 0;
+            do {
+                hardWait(waitTimeDelay);
+                loop++;
+                if (loop >= maxLoop || !waitTillLocatorIsVisible(locator)) {
+                    break;
+                }
+            } while (waitTillLocatorIsVisible(locator));
+        }
+    }
+
+    /**
+     * Get locators as array list
+     *
+     * @param locator Locator type
+     * @return List of locators
+     */
+    public List<Locator> getLocators(Locator locator) {
+        return locator.all();
+    }
+
+    /**
      * Select dropdown by value
      *
      * @param locator Locator type
@@ -299,6 +330,99 @@ public class PlaywrightHelpers {
         locator.selectOption(object);
     }
 
+    /**
+     * dropdown select by option text
+     * @param inputField
+     * @param optionText
+     */
+    // PlaywrightHelpers.java
+    public void selectDropdownOption(Locator inputField, String optionText) {
+        inputField.fill(optionText);
+        Locator dropdownOption = inputField.page().locator(
+                String.format("//div[contains(@class,'dropdown')]//div[text()='%s']", optionText)
+        );
+        dropdownOption.waitFor(new Locator.WaitForOptions().setTimeout(5000)); // waits for visible by default
+        dropdownOption.click();
+    }
+
+    /**
+     * Click a dropdown toggle, wait for options, then click an option by visible text.
+     * This is a generic helper for dropdowns where clicking the toggle opens a list of options.
+     * Usage: clickDropdownOption(toggleLocator, "3 detik");
+     *
+     * @param dropdownToggle Locator that opens the dropdown (e.g. the select box / caret)
+     * @param optionText     Visible text of the option to click
+     */
+    public void clickDropdownOption(Locator dropdownToggle, String optionText) {
+        clickDropdownOption(dropdownToggle, null, optionText, 5000.0);
+    }
+
+    /**
+     * Click a dropdown toggle and click option by index (0-based). Useful when options have same text
+     *
+     * @param dropdownToggle Locator that opens the dropdown
+     * @param index          0-based index of option in the opened list
+     * @param timeout        wait timeout in milliseconds
+     */
+    public void clickDropdownOptionByIndex(Locator dropdownToggle, int index, Double timeout) {
+        // open dropdown
+        clickOn(dropdownToggle);
+        // wait a small moment for the list to appear
+        hardWait(200.0);
+        // try to find all visible options under the document (common pattern)
+        Locator options = page.locator("//div[contains(@class,'dropdown')]//div[normalize-space()]");
+        if (options.count() > index) {
+            options.nth(index).waitFor(new Locator.WaitForOptions().setTimeout(timeout));
+            options.nth(index).click();
+        } else {
+            // fallback: try by index searching any list item
+            Locator genericOptions = page.locator("//ul//li|//div[@role='option']");
+            if (genericOptions.count() > index) {
+                genericOptions.nth(index).waitFor(new Locator.WaitForOptions().setTimeout(timeout));
+                genericOptions.nth(index).click();
+            } else {
+                log.warn("Option index {} not found in dropdown", index);
+            }
+        }
+    }
+
+    /**
+     * Click a dropdown toggle, wait for options container (if provided), then click option by visible text.
+     * Overload that accepts an options container to scope the search for the option.
+     *
+     * @param dropdownToggle   Locator that opens the dropdown
+     * @param optionsContainer (optional) Locator that contains the list of options. Pass null to search globally.
+     * @param optionText       Visible text of the option to click
+     * @param timeout          milliseconds to wait for option to be visible
+     */
+    public void clickDropdownOption(Locator dropdownToggle, Locator optionsContainer, String optionText, Double timeout) {
+        // open dropdown
+        clickOn(dropdownToggle);
+        // small wait to allow animation
+        hardWait(150.0);
+        Locator optionLocator;
+        if (optionsContainer != null) {
+            optionLocator = optionsContainer.getByText(optionText).first();
+        } else {
+            // try common patterns: exact text
+            optionLocator = page.getByText(optionText, new Page.GetByTextOptions().setExact(true)).first();
+            // fallback to contains
+            if (optionLocator == null || !optionLocator.isVisible()) {
+                optionLocator = page.getByText(optionText).first();
+            }
+        }
+        try {
+            optionLocator.waitFor(new Locator.WaitForOptions().setTimeout(timeout));
+            optionLocator.click();
+        } catch (PlaywrightException e) {
+            log.warn("Failed to click dropdown option '{}': {}", optionText, e.getMessage());
+            // try a more permissive xpath search
+            Locator fallback = page.locator(String.format("//*[normalize-space(text())='%s']", optionText));
+            if (fallback.count() > 0) {
+                fallback.first().click();
+            }
+        }
+    }
 
     //----- Get Part ----\\
 

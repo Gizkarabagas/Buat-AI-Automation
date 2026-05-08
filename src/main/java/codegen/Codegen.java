@@ -9,11 +9,11 @@ public class Codegen {
             // Make sure to run headed.
             Browser browser = chromium.launch(new BrowserType.LaunchOptions().setHeadless(false));
             // Setup context however you like.
-            BrowserContext context = browser.newContext(/* pass any options */);
+            BrowserContext context = browser.newContext(new Browser.NewContextOptions().setIgnoreHTTPSErrors(true));
             context.route("**/*", route -> route.resume());
             // Pause the page, and start recording manually.
             Page page = context.newPage();
-            page.navigate("https://www.saucedemo.com/");
+            page.navigate("https://app-dev.buat.ai/login.html");
             page.pause();
         }
     }

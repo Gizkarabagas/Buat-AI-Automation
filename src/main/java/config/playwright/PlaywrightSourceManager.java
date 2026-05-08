@@ -10,4 +10,8 @@ public class PlaywrightSourceManager {
     private static Browser localBrowser;
     @Getter @Setter
     private static Playwright localPlaywright;
+
+    public static Object getLocalContext() {
+        return null;
+    }
 }

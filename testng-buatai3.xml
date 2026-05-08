@@ -1,10 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
-<body>
-$END$
-</body>
-</html>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
+<suite name="All Test Suite">
+
+    <parameter name="squadName" value="BuatAi3"/>
+    <test name="BuatAi3TestRunner">
+        <classes>
+            <class name="runners.BuatAiTestRunner3"/>
+        </classes>
+    </test>
+
+</suite>

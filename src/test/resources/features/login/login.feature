@@ -1,51 +1,59 @@
-@Test1
-Feature: login saucedemo
-
-  Scenario: success login saucedemo
-    Given user visit saucedemo
-    When user login with credential
-    |username     | password    |
-    |standard_user| secret_sauce|
-    Then user will redirect to homepage and see text "Swag Labs"
+@Test1 @essentialTest
+Feature: login BuatAi
 
   Scenario: user login with wrong password
-      Given user visit saucedemo
+    Given user visit buatAi
       When user login with credential
-        |username     | password    |
-        |standard_user| salah password|
-      Then user verify "Epic sadface: Username and password do not match any user in this service"
+        |username           | password|
+        |AtBuatAi@gmail.com | aselole |
+      Then user verify "Pastikan anda memasukan email dan sandi yang benar"
 
-  Scenario: user login with wrong username
-    Given user visit saucedemo
+  Scenario: user login with wrong email
+    Given user visit buatAi
     When user login with credential
-      |username     | password    |
-      |standard     | secret_sauce|
-    Then user verify "Epic sadface: Username and password do not match any user in this service"
+      |username              | password    |
+      |Ati@gmail.com         | qwerty123   |
+    Then user verify "Pastikan anda memasukan email dan sandi yang benar"
 
-  Scenario: user login with number
-    Given user visit saucedemo
-    When user login with credential
-      |username     | password    |
-      |08912122     | secret_sauce|
-    Then user verify "Epic sadface: Username and password do not match any user in this service"
+  Scenario: user not fill email
+    Given user visit buatAi
+    When user login with credential and delete email
+      |username           | password    |
+      |AtBuatAi@gmail.com | qwerty123   |
+    Then user verify "Email harus diisi"
 
-  Scenario: user login with symbol
-    Given user visit saucedemo
-    When user login with credential
-      |username     | password    |
-      |@@@@@@@@     | secret_sauce|
-    Then user verify "Epic sadface: Username and password do not match any user in this service"
+  Scenario: user not fill password
+    Given user visit buatAi
+    When user login with credential and delete Password
+      |username           | password    |
+      |AtBuatAi@gmail.com | qwerty123   |
+    Then user verify "kata sandi harus diisi"
 
-  Scenario: user login with password symbol
-    Given user visit saucedemo
-    When user login with credential
-      |username     | password    |
-      |standard_user| @@@@@@@@@@  |
-    Then user verify "Epic sadface: Username and password do not match any user in this service"
+  Scenario: user not fill email and password
+    Given user visit buatAi
+    When user login with credential and delete Password and email
+      |username           | password    |
+      |AtBuatAi@gmail.com | qwerty123   |
+    Then user verify "Email harus diisi"
+    Then user verify "kata sandi harus diisi"
 
-  Scenario: user login with account locked out
-    Given user visit saucedemo
+  Scenario: user not have account and redicect to mengantar
+    Given user visit buatAi
+    When user click daftar
+    Then user redirect to "https://app.mengantar.com/register?redirect=buatai"
+
+  Scenario: user click lupa kata sandi
+    Given user visit buatAi
+    When user click lupa kata sandi
+    Then user redirect to "https://app.mengantar.com/forgot-password"
+
+  Scenario: user go to buat Ai
+    Given user visit buatAi
+    Then user will redirect to homepage and see text "Selamat Datang Kembali di Buat.AI"
+
+  Scenario: success login BuatAi
+    Given user visit buatAi
     When user login with credential
-      |username       | password    |
-      |locked_out_user| secret_sauce|
-    Then user verify "Epic sadface: Sorry, this user has been locked out."
+      |username           | password    |
+      |AtBuatAi@gmail.com | qwerty123   |
+    Then user will redirect to homepage and see text "Kelola AI"
